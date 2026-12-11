@@ -5,6 +5,7 @@
 
 #include "project_data_adapter.h"   // Datenzugriff (tasks.csv / projects.csv)
 #include "seed-data.h"              // Testdaten per LLM erzeugen
+#include "algorithms/topological_sort.h"   // Bearbeitungsreihenfolge der Tasks
 
 class ProjectManager: public ProjectDataAdapter {
 
@@ -102,6 +103,26 @@ class ProjectManager: public ProjectDataAdapter {
 
                     int id = this->write_project_to_csv_file(project);
                     return "Projekt hinzugefügt: " + project.get_title() + " (ID " + std::to_string(id) + ")";
+                }else if ( command == "sort_project") {
+                    // sort_project <id>  -> Tasks in einer Reihenfolge, in der alle Abhängigkeiten erfüllt sind
+                    if (args.size() < 1) {
+                        throw std::string("Zu wenige Argumente für den Befehl 'sort_project'. Erwartet: id");
+                    }
+                    ProjectWithTasks daten = this->get_project_with_tasks_by_id(parse_id(args[0]));
+                    std::list<Task> tasks(daten.tasks.begin(), daten.tasks.end());
+                    std::list<int> reihenfolge = TopologicalSort::run(daten.project, tasks);
+
+                    std::string text = "Reihenfolge für Projekt " + std::to_string(daten.project.get_id()) + " ("
+                                     + daten.project.get_title() + "):";
+                    int schritt = 1;
+                    for (int id : reihenfolge) {
+                        for (const Task& t : tasks) {
+                            if (t.get_id() != id) continue;
+                            text += "\n  " + std::to_string(schritt++) + ". #" + std::to_string(id) + " " + t.get_title();
+                            if (!t.get_depends_on().empty()) text += "  (nach " + join_ids(t.get_depends_on()) + ")";
+                        }
+                    }
+                    return text;
                 }else if ( command == "show_project") {
                     // show_project <id>  -> Projekt mit allen Tasks anzeigen
                     if (args.size() < 1) {
@@ -155,7 +176,7 @@ class ProjectManager: public ProjectDataAdapter {
         }
 
         bool is_valid_command(std::string command) {
-            return (command == "add_task" || command == "edit_task" || command == "delete_task" || command == "add_project" || command == "edit_project" || command == "delete_project" || command == "add_dependency" || command == "remove_dependency" || command == "show_dependencies" || command == "show_project" || command == "seed_data" || command == "exit");
+            return (command == "add_task" || command == "edit_task" || command == "delete_task" || command == "add_project" || command == "edit_project" || command == "delete_project" || command == "add_dependency" || command == "remove_dependency" || command == "show_dependencies" || command == "show_project" || command == "sort_project" || command == "seed_data" || command == "exit");
         }
 
 };

@@ -1,2 +1,5 @@
 Id,Title,Description,Status,Priotity,DueDate,Assignee
-1,Title1,Descr1,0,1,12.08.2028,Sven
+1,Title1,Descr1,offen,normal,12.08.2028,Sven
+2,Einkaufssystem für Online-Händler,Das Projekt soll ein Einkaufssystem entwickeln; das Händlern hilft; ihre Lagerbestände zu optimieren.,offen,hoch,22.04.2027,Max
+3,Automatisierung der Rechnungsstellung,Automatisieren Sie die Rechnungsstellung für unsere Kundschaft.,offen,hoch,12.03.2027,Maria
+4,Einführung in ein Online-Lernen-Portal,Das Projekt zielt darauf ab; ein Online-Lernen-Portal für Schüler und Studenten zu entwickeln.,offen,hoch,02.04.2027,Max
